@@ -1,0 +1,27 @@
+The legal agreement templates (the markdown files) in this directory were
+created by Common Paper (https://commonpaper.com) and are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+  Summary:    https://creativecommons.org/licenses/by/4.0/
+  Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt them, including commercially, provided you give
+appropriate credit, link to the license, and indicate if changes were made.
+
+The files are copies, unmodified except that line endings may be normalized,
+retrieved on 2026-12-25 from the following
+repositories (at the commit shown):
+
+  https://github.com/CommonPaper/Mutual-NDA (0669ba4)
+  https://github.com/CommonPaper/CSA (3efceb0)
+  https://github.com/CommonPaper/SLA (5b0e633)
+  https://github.com/CommonPaper/DPA (8cf2c3f)
+  https://github.com/CommonPaper/Design-Partner-Agreement (ea1129e)
+  https://github.com/CommonPaper/PSA (3fb650a)
+  https://github.com/CommonPaper/Partnership-Agreement (3640c2e)
+  https://github.com/CommonPaper/BAA (5f1fd99)
+  https://github.com/CommonPaper/Software-License-Agreement (8ea7de3)
+  https://github.com/CommonPaper/Pilot-Agreement (5e7cdd4)
+  https://github.com/CommonPaper/AI-Addendum (6d9b044)
+
+The MIT license in the root of this project does not apply to these files.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MAX_DATE, MIN_DATE } from "@/lib/nda/fields";
 import type { NdaFields, Party } from "@/lib/nda/types";
 
 const INPUT =
@@ -148,6 +149,8 @@ export function NdaForm({ fields, onChange }: NdaFormProps) {
         <Field label="Effective date">
           <input
             type="date"
+            min={MIN_DATE}
+            max={MAX_DATE}
             className={INPUT}
             value={fields.effectiveDate}
             onChange={(e) => onChange({ effectiveDate: e.target.value })}

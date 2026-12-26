@@ -1,3 +1,4 @@
+import { cleanText } from "./cleanText";
 import type { NdaFields, Party } from "./types";
 
 const EMPTY_PARTY: Party = { name: "", title: "", company: "", noticeAddress: "" };
@@ -21,9 +22,13 @@ export function toIsoDate(date: Date): string {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** "2026-12-25" becomes "December 25, 2026"; anything else becomes "". */
+/** Dates outside this range are treated as typos: a year typed as "26" arrives as "0026". */
+export const MIN_DATE = "1900-01-01";
+export const MAX_DATE = "2199-12-31";
+
+/** "2026-12-25" becomes "December 25, 2026"; anything invalid or implausible becomes "". */
 export function formatDate(iso: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso < MIN_DATE || iso > MAX_DATE) return "";
   const date = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
@@ -40,20 +45,20 @@ export function formatYears(value: string): string {
 /** Names of the fields that are still blank or invalid, in form order. */
 export function findMissing(fields: NdaFields): string[] {
   const checks: [string, boolean][] = [
-    ["Purpose", !!fields.purpose.trim()],
+    ["Purpose", !!cleanText(fields.purpose)],
     ["Effective date", !!formatDate(fields.effectiveDate)],
     ["MNDA term", fields.mndaTerm !== "years" || !!formatYears(fields.mndaTermYears)],
     [
       "Term of confidentiality",
       fields.confidentialityTerm !== "years" || !!formatYears(fields.confidentialityYears),
     ],
-    ["Governing law", !!fields.governingLaw.trim()],
-    ["Jurisdiction", !!fields.jurisdiction.trim()],
+    ["Governing law", !!cleanText(fields.governingLaw)],
+    ["Jurisdiction", !!cleanText(fields.jurisdiction)],
     ...fields.parties.flatMap((party, i): [string, boolean][] => [
-      [`Party ${i + 1} company`, !!party.company.trim()],
-      [`Party ${i + 1} signer name`, !!party.name.trim()],
-      [`Party ${i + 1} title`, !!party.title.trim()],
-      [`Party ${i + 1} notice address`, !!party.noticeAddress.trim()],
+      [`Party ${i + 1} company`, !!cleanText(party.company)],
+      [`Party ${i + 1} signer name`, !!cleanText(party.name)],
+      [`Party ${i + 1} title`, !!cleanText(party.title)],
+      [`Party ${i + 1} notice address`, !!cleanText(party.noticeAddress)],
     ]),
   ];
   return checks.filter(([, present]) => !present).map(([label]) => label);

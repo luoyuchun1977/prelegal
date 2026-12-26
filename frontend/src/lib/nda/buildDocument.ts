@@ -1,9 +1,10 @@
+import { cleanText } from "./cleanText";
 import { formatDate, formatYears } from "./fields";
 import type { CoverItem, NdaDocument, NdaFields, Party, Run, StandardTerms } from "./types";
 
 function value(text: string, placeholder: string): Run {
-  const trimmed = text.trim();
-  return trimmed ? { text: trimmed, kind: "filled" } : { text: `[${placeholder}]`, kind: "blank" };
+  const cleaned = cleanText(text);
+  return cleaned ? { text: cleaned, kind: "filled" } : { text: `[${placeholder}]`, kind: "blank" };
 }
 
 /** The duration in a checkbox item: a ruled blank when the option isn't chosen. */
@@ -53,8 +54,8 @@ function confidentialityItems(fields: NdaFields): CoverItem[] {
 export function buildDocument(fields: NdaFields, terms: StandardTerms): NdaDocument {
   const { version, clauses } = terms;
   const both = (key: keyof Party): [string, string] => [
-    fields.parties[0][key].trim(),
-    fields.parties[1][key].trim(),
+    cleanText(fields.parties[0][key]),
+    cleanText(fields.parties[1][key]),
   ];
 
   return {
@@ -100,7 +101,7 @@ export function buildDocument(fields: NdaFields, terms: StandardTerms): NdaDocum
       {
         heading: "MNDA Modifications",
         items: [
-          { runs: [fields.modifications.trim() ? value(fields.modifications, "") : { text: "None." }] },
+          { runs: [cleanText(fields.modifications) ? value(fields.modifications, "") : { text: "None." }] },
         ],
       },
     ],

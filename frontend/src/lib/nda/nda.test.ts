@@ -88,11 +88,35 @@ describe("buildDocument", () => {
   });
 });
 
+describe("pasted text", () => {
+  const purpose = (text: string) =>
+    plain(section({ ...complete, purpose: text }, "Purpose").items[0].runs);
+
+  it("turns tabs and unusual spaces into spaces but keeps line breaks", () => {
+    expect(purpose("Section 5\tis\u3000deleted\u00a0now\r\nLine 2")).toBe("Section 5 is deleted now\nLine 2");
+  });
+
+  it("removes invisible characters and normalises hyphens and accents", () => {
+    expect(purpose("\u202aa@b.test\u202c x\u2060y\u200e\ufe0f non\u2011profit e\u0301")).toBe(
+      "a@b.test xy non-profit \u00e9",
+    );
+  });
+});
+
 describe("field helpers", () => {
   it("formats dates without shifting the day", () => {
     expect(formatDate("2026-01-01")).toBe("January 1, 2026");
     expect(formatDate("")).toBe("");
     expect(toIsoDate(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+
+  it("rejects implausible years, such as a year typed as 26", () => {
+    expect(["0026-12-25", "0202-12-25", "1899-12-31", "2200-01-01"].map(formatDate)).toEqual(["", "", "", ""]);
+    expect(findMissing({ ...complete, effectiveDate: "0026-12-25" })).toEqual(["Effective date"]);
+  });
+
+  it("treats values made only of invisible characters as missing", () => {
+    expect(findMissing({ ...complete, governingLaw: "\u200b\u202a" })).toEqual(["Governing law"]);
   });
 
   it("accepts only positive whole years", () => {

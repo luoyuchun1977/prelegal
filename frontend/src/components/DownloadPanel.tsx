@@ -14,6 +14,12 @@ function saveFile(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Includes the code point, because some characters are invisible or look like others. */
+function describeCharacter(char: string): string {
+  const code = char.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0");
+  return `${char} (U+${code})`;
+}
+
 export function DownloadPanel({ fields, nda }: { fields: NdaFields; nda: NdaDocument }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -27,8 +33,9 @@ export function DownloadPanel({ fields, nda }: { fields: NdaFields; nda: NdaDocu
       const { renderNdaPdf } = await import("@/lib/nda/renderPdf");
       const result = await renderNdaPdf(nda);
       if ("unsupported" in result) {
+        const characters = result.unsupported.map(describeCharacter).join(", ");
         setError(
-          `The PDF font doesn’t include these characters: ${result.unsupported.join(" ")}. Replace them and download again.`,
+          `The PDF font doesn’t include these characters: ${characters}. Replace them and download again.`,
         );
       } else {
         saveFile(result.blob, pdfFilename(fields));

@@ -3,8 +3,8 @@ import "@fontsource-variable/public-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mutual NDA creator | Prelegal",
-  description: "Fill in the key details and download a completed Mutual NDA as a PDF.",
+  title: "Prelegal",
+  description: "Draft common legal agreements.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
